@@ -1,22 +1,19 @@
 <?php
 
 /**
- * Makes sure the meal id is unique
+ * Gives a new meal the next free id (highest numeric id + 1),
+ * ignoring whatever id the browser sent. Only used when creating.
  */
 function makeIdUnique($mealArray, $meal) {
-    $ids = [];
-    // get all the keys
-    foreach ($mealArray as $index=>$val) {
-        $id = array_keys($mealArray[$index])[0];
-        array_push($ids, $id);
+    $maxId = 0;
+    foreach ((array)$mealArray as $entry) {
+        $key = array_key_first($entry);
+        if (is_numeric($key)) {
+            $maxId = max($maxId, (int)$key);
+        }
     }
-    $maxId = max($ids);
-    $mealId = array_keys($meal)[0];   
-    // if the meal id matches the current max id add 1 to it
-    if ($maxId == $mealId) {
-        $meal = array($mealId+1=>$meal[$mealId]);
-    }  
-    return $meal;
+    $mealId = array_key_first($meal);
+    return [$maxId + 1 => $meal[$mealId]];
 }
 
 $recipes = 'recipes.json';
