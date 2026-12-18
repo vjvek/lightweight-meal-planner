@@ -255,7 +255,7 @@ function mealToDict() {
         }
     });
     let id = $('#mealId').val();
-    return { id: dictMeal };
+    return { [id]: dictMeal };
 }
 // saves a meal
 function saveMeal() {
@@ -436,6 +436,7 @@ function editMeal() {
             $('#saveMealBtn').hide();
             $('#resetFormBtn').prop('disabled', false);
             $('#updateMealBtn, #deleteMealBtn').show();
+            $('.dlt-ingr').on('click', deleteIngredient);
         });
     }
 }
@@ -485,6 +486,9 @@ function planToJson() {
     const plan = [];
     $planRows.each(function () {
         const $row = $(this);
+        let date = $row.find('.meal-date').val();
+        if (!date)
+            return false; // must have a date to save into the plan
         let mealId = $row.find('.meal-name').val();
         let mealName = $row.find('.meal-name').find(':selected').text();
         let mealType = $row.find('.meal-type').val();
@@ -509,6 +513,7 @@ function planToJson() {
 }
 function addNewMealRow() {
     $('.plan-list').append('<hr>' + mealRow);
+    $('.dlt-plan').on('click', deletePlan);
     scrollToNewPlan();
 }
 function savePlan() {
@@ -551,20 +556,21 @@ function showPlanForm(plan) {
     if (plan.length) {
         let $planDiv = $('.plan-list');
         $planDiv.empty();
-        let hr;
+        let hr = '';
         plan.forEach((plan, index) => {
             if (index !== 0) {
                 hr = '<hr>';
             }
             $planDiv.append(hr + mealRow);
             const $newRow = $('.plan-row').last();
-            $newRow.find('.meal-date').val(plan['date']);
-            $newRow.find('.meal-name').val(plan['meal_id']).trigger('change');
-            $newRow.find('.meal-type').val(plan['meal_type']);
-            $newRow.find('.meal-serving').val(plan['serv']);
-            $newRow.find('textarea').val(plan['note']);
+            $newRow.find('.meal-date').val(plan.date);
+            $newRow.find('.meal-name').val(plan.meal_id).trigger('change');
+            $newRow.find('.meal-type').val(plan.meal_type);
+            $newRow.find('.meal-serving').val(plan.serv);
+            $newRow.find('textarea').val(plan.note);
         });
         $('.meal-name').select2({ width: '100%' });
+        $('.dlt-plan').on('click', deletePlan);
     }
 }
 function deletePlan() {
@@ -1034,9 +1040,9 @@ function scrollToMeal() {
 function scrollToEditMeal() {
     $('html, body').scrollTop($('#editMeals').offset().top - 17);
 }
-void function scrollToNewPlan() {
+function scrollToNewPlan() {
     $('html, body').scrollTop($('.plan-row').last().offset().top - 17);
-};
+}
 function scrollToNewIngr() {
     $('html, body').scrollTop($('div[class*="ingr-"]').last().offset().top - 17);
 }
@@ -1112,7 +1118,7 @@ $('#deleteMealBtn').on('click', deleteMeal);
 $('#resetFormBtn').on('click', resetForm);
 $('#newMealRowBtn').on('click', addNewMealRow);
 $('#savePlanBtn').on('click', savePlan);
-$('#deletePlanBtn').on('click', deletePlan);
+$('.dlt-plan').on('click', deletePlan);
 $('#editMeals').on('change', editMeal);
 // handles disabling of the inputs in the create a meal section
 let $otherInputs = $('#createMealForm :input:not(#editMeals, #mealName, #dltIngrBtn)');
